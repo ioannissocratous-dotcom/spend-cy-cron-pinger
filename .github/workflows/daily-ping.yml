@@ -25,10 +25,11 @@ jobs:
         run: |
           set -euo pipefail
           TODAY=$(TZ=Asia/Nicosia date +%Y-%m-%d)
+          TODAY_COMPACT="${TODAY//-/}"
           echo "Cyprus date: ${TODAY}"
           STAMP=$(gh api repos/boltable/spend-cy/contents/public/.deploy-stamp --jq '.content' 2>/dev/null | base64 -d 2>/dev/null | tr -d '\n' || echo "")
           echo "Deploy stamp: ${STAMP}"
-          if echo "$STAMP" | grep -q "$TODAY"; then
+          if echo "$STAMP" | grep -q "$TODAY_COMPACT"; then
             echo "Dashboard already synced for ${TODAY} — skip."
             exit 0
           fi
