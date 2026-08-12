@@ -1,0 +1,38 @@
+name: Daily spend dashboard ping
+
+on:
+  schedule:
+    # Public-repo schedules — no Mac needed. Weekdays ≈ 09:00 & 10:30 Cyprus (UTC+3).
+    - cron: "0 6 * * 1-5"
+    - cron: "30 7 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spend-cy-ping
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch sync if today's dashboard missing
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          DISPATCH_PAT: ${{ secrets.DISPATCH_PAT }}
+        run: |
+          set -euo pipefail
+          TODAY=$(TZ=Asia/Nicosia date +%Y-%m-%d)
+          echo "Cyprus date: ${TODAY}"
+          STAMP=$(gh api repos/boltable/spend-cy/contents/public/.deploy-stamp --jq '.content' 2>/dev/null | base64 -d 2>/dev/null | tr -d '\n' || echo "")
+          echo "Deploy stamp: ${STAMP}"
+          if echo "$STAMP" | grep -q "$TODAY"; then
+            echo "Dashboard already synced for ${TODAY} — skip."
+            exit 0
+          fi
+          echo "No sync for ${TODAY} — dispatching spend-cy-cron…"
+          gh api --method POST \
+            repos/ioannissocratous-dotcom/spend-cy-cron/dispatches \
+            -f event_type=daily-sync
