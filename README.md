@@ -7,6 +7,8 @@ if today's dashboard is not yet on https://spend-cy.boltable.eu.
 
 Schedule (weekdays): **09:00** and **10:30 Cyprus**.
 
+GitHub pauses scheduled workflows after 60 days without a commit. This note (30 Oct 2026) turns the weekday schedule back on.
+
 ## Secret
 
 | Secret | Purpose |
